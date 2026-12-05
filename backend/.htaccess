@@ -1,0 +1,17 @@
+# Configuración de Apache (XAMPP) para la API de Centinela.
+RewriteEngine On
+
+# Algunas instalaciones de Apache descartan la cabecera Authorization;
+# esta regla la conserva para que el token llegue a PHP.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Toda petición que no sea un archivo real se envía a index.php.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+
+# Impide descargar los archivos de configuración y código interno.
+<FilesMatch "^(config|config\.local)\.php$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

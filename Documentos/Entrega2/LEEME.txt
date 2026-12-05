@@ -1,0 +1,11 @@
+CENTINELA - Sistema de gestión de servicios de seguridad electrónica
+Construcción de Software · 2.ª entrega del primer parcial
+Módulos incluidos: M1 Usuarios, roles y seguridad; M2 Clientes
+Avance del proyecto: 25 %
+
+Contenido:
+  centinela/     Código fuente comentado (abrir esta carpeta en VS Code)
+  Documentos/    Instrucciones para VS Code, bitácora de actividades y demás documentos de la entrega
+
+Para ejecutar el proyecto siga Documentos/01_Instrucciones_VS_Code.docx
+(resumen en centinela/README.md).

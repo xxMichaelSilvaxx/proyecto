@@ -1,0 +1,50 @@
+/**
+ * Definición de rutas de la aplicación.
+ * <Protegida> impide entrar a una pantalla sin sesión o sin el rol adecuado.
+ */
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { Cargando } from './components/ui';
+import Layout from './components/Layout';
+import Login from './pages/Login';
+import Inicio from './pages/Inicio';
+import Clientes from './pages/Clientes';
+import ClienteDetalle from './pages/ClienteDetalle';
+import Usuarios from './pages/Usuarios';
+import Auditoria from './pages/Auditoria';
+import Perfil from './pages/Perfil';
+
+const PERSONAL = ['admin', 'supervisor'];
+
+function Protegida({ roles, children }) {
+  const { usuario } = useAuth();
+  if (roles && !roles.includes(usuario.rol)) return <Navigate to="/" replace />;
+  return children;
+}
+
+export default function App() {
+  const { usuario, cargando } = useAuth();
+
+  if (cargando) return <div className="pantalla-completa"><Cargando texto="Iniciando Centinela..." /></div>;
+  if (!usuario) {
+    return (
+      <Routes>
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Inicio />} />
+        <Route path="clientes" element={<Protegida roles={PERSONAL}><Clientes /></Protegida>} />
+        <Route path="clientes/:id" element={<Protegida roles={PERSONAL}><ClienteDetalle /></Protegida>} />
+        <Route path="usuarios" element={<Protegida roles={['admin']}><Usuarios /></Protegida>} />
+        <Route path="auditoria" element={<Protegida roles={['admin']}><Auditoria /></Protegida>} />
+        <Route path="perfil" element={<Perfil />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

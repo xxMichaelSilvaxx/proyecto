@@ -1,0 +1,74 @@
+/**
+ * Estructura general de la aplicación: menú lateral, barra superior
+ * y área de contenido. El menú muestra solo las opciones del rol.
+ */
+import { useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard, ClipboardList, CalendarDays, Users, MapPin, Boxes, HardHat,
+  Wrench, FileText, UserCog, ScrollText, LogOut, Menu, ShieldCheck, KeyRound, ServerCog, Home,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../utils/formato';
+
+const TODOS = ['admin', 'supervisor', 'tecnico', 'cliente'];
+
+// Opciones del menú: ruta, texto, icono, roles que pueden verla y descripción.
+export const MENU = [
+  { ruta: '/', texto: 'Inicio', icono: Home, roles: TODOS, descripcion: 'Pantalla principal' },
+  { ruta: '/clientes', texto: 'Clientes', icono: Users, roles: ['admin', 'supervisor'], descripcion: 'Personas y empresas' },
+  { ruta: '/usuarios', texto: 'Usuarios', icono: UserCog, roles: ['admin'], descripcion: 'Cuentas y roles' },
+  { ruta: '/auditoria', texto: 'Auditoría', icono: ScrollText, roles: ['admin'], descripcion: 'Registro de acciones' },
+];
+
+export default function Layout() {
+  const { usuario, salir } = useAuth();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const { pathname } = useLocation();
+  const opciones = MENU.filter((o) => o.roles.includes(usuario.rol));
+  const iniciales = usuario.nombre.split(' ').map((p) => p[0]).slice(0, 2).join('');
+
+  return (
+    <div className={`app ${menuAbierto ? 'menu-abierto' : ''}`}>
+      <aside className="lateral">
+        <div className="marca">
+          <ShieldCheck size={26} />
+          <div>
+            <strong>Centinela</strong>
+            <span>Seguridad electrónica</span>
+          </div>
+        </div>
+        <nav onClick={() => setMenuAbierto(false)}>
+          {opciones.map((o) => (
+            <NavLink key={o.texto} to={o.ruta} end={o.ruta === '/'} className={({ isActive }) => (isActive ? 'activo' : '')}>
+              <o.icono size={18} />
+              <span>{o.texto}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <div className="lateral-pie">
+          <NavLink to="/perfil" onClick={() => setMenuAbierto(false)}><KeyRound size={18} /><span>Mi cuenta</span></NavLink>
+          <button onClick={salir}><LogOut size={18} /><span>Cerrar sesión</span></button>
+        </div>
+      </aside>
+      <div className="velo" onClick={() => setMenuAbierto(false)} />
+
+      <div className="principal">
+        <header className="barra">
+          <button className="icono-boton solo-movil" onClick={() => setMenuAbierto(true)} aria-label="Abrir menú"><Menu size={20} /></button>
+          <div className="barra-titulo solo-movil"><ShieldCheck size={20} /> Centinela</div>
+          <div className="barra-usuario">
+            <div className="avatar">{iniciales}</div>
+            <div>
+              <strong>{usuario.nombre}</strong>
+              <span>{ROLES[usuario.rol]}</span>
+            </div>
+          </div>
+        </header>
+        <main className="contenido" key={pathname}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

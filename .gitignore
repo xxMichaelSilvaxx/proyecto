@@ -1,0 +1,16 @@
+# Dependencias y compilados del frontend
+frontend/node_modules/
+frontend/dist/
+
+# Configuración local con contraseñas (nunca se sube a GitHub)
+frontend/.env
+frontend/.env.local
+backend/config/config.local.php
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
