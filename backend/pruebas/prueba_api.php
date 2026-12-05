@@ -134,6 +134,27 @@ verificar('Salida mayor al stock rechazada (409)', $c === 409);
 [$c, $r] = api('GET', '/api/movimientos?equipo_id=1', null, $admin);
 verificar('El kárdex registra el movimiento', $c === 200 && ($r['datos'][0]['referencia'] ?? '') === 'FAC-PRUEBA', $r);
 
+echo "\nMódulos 5 y 6 - Órdenes, técnicos y agenda\n";
+$manana = date('Y-m-d', strtotime('+1 day')) . ' 10:00';
+[$c, $r] = api('POST', '/api/ordenes', ['instalacion_id' => $instalacionId, 'tipo' => 'correctivo', 'prioridad' => 'alta', 'descripcion' => 'Sensor de la cocina en falla', 'tecnico_id' => 1, 'fecha_programada' => $manana], $supervisor);
+verificar('Orden creada y asignada (201)', $c === 201 && preg_match('/^OT-\d{4}-\d{4}$/', $r['datos']['codigo'] ?? ''), $r);
+$ordenId = $r['datos']['id'] ?? 0;
+[$c, $r] = api('GET', "/api/ordenes/{$ordenId}", null, login('dsalazar@centinela.ec'));
+verificar('Otro técnico no puede ver la orden (403)', $c === 403);
+[$c, $r] = api('PATCH', "/api/ordenes/{$ordenId}/estado", ['estado' => 'cancelada'], $tecnico);
+verificar('El técnico no puede cancelar (403)', $c === 403, $r);
+[$c, $r] = api('PATCH', "/api/ordenes/{$ordenId}/estado", ['estado' => 'en_progreso'], $tecnico);
+verificar('El técnico inicia su orden', $c === 200, $r);
+[$c, $r] = api('GET', '/api/agenda?desde=' . date('Y-m-d') . '&hasta=' . date('Y-m-d', strtotime('+7 day')), null, $tecnico);
+verificar('Agenda del técnico', $c === 200 && is_array($r['datos']), $r);
+[$c, $r] = api('GET', '/api/tecnicos', null, $admin);
+verificar('Lista de técnicos con su carga de trabajo', $c === 200 && isset($r['datos'][0]['ordenes_activas']), $r);
+[$c, $r] = api('PATCH', "/api/ordenes/{$ordenId}/estado", ['estado' => 'completada'], $tecnico);
+verificar('El técnico completa su orden', $c === 200, $r);
+[, $r] = api('GET', "/api/ordenes/{$ordenId}", null, $admin);
+verificar('La orden quedó completada con fecha de cierre', ($r['datos']['estado'] ?? '') === 'completada' && !empty($r['datos']['fecha_cierre']), $r);
+[$c] = api('PATCH', "/api/ordenes/{$ordenId}/estado", ['estado' => 'en_progreso'], $admin);
+verificar('Una orden completada no se puede reabrir (409)', $c === 409);
 
 
 

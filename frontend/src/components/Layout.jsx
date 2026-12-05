@@ -16,10 +16,15 @@ const TODOS = ['admin', 'supervisor', 'tecnico', 'cliente'];
 // Opciones del menú: ruta, texto, icono, roles que pueden verla y descripción.
 export const MENU = [
   { ruta: '/', texto: 'Inicio', icono: Home, roles: TODOS, descripcion: 'Pantalla principal' },
+  { ruta: '/ordenes', texto: 'Órdenes de trabajo', icono: ClipboardList, roles: ['admin', 'supervisor'], descripcion: 'Instalaciones, mantenimientos y reparaciones' },
+  { ruta: '/ordenes', texto: 'Mis órdenes', icono: ClipboardList, roles: ['tecnico'], descripcion: 'Trabajos asignados' },
+  { ruta: '/ordenes', texto: 'Mis servicios', icono: ClipboardList, roles: ['cliente'], descripcion: 'Historial de visitas técnicas' },
+  { ruta: '/agenda', texto: 'Agenda', icono: CalendarDays, roles: ['admin', 'supervisor', 'tecnico'], descripcion: 'Visitas de la semana' },
   { ruta: '/clientes', texto: 'Clientes', icono: Users, roles: ['admin', 'supervisor'], descripcion: 'Personas y empresas' },
   { ruta: '/instalaciones', texto: 'Instalaciones', icono: MapPin, roles: ['admin', 'supervisor', 'tecnico'], descripcion: 'Sitios protegidos y mapa' },
   { ruta: '/instalaciones', texto: 'Mis instalaciones', icono: MapPin, roles: ['cliente'], descripcion: 'Sus sitios protegidos' },
   { ruta: '/inventario', texto: 'Inventario', icono: Boxes, roles: ['admin', 'supervisor'], descripcion: 'Equipos, stock y kárdex' },
+  { ruta: '/tecnicos', texto: 'Técnicos', icono: HardHat, roles: ['admin', 'supervisor'], descripcion: 'Personal de campo' },
   { ruta: '/usuarios', texto: 'Usuarios', icono: UserCog, roles: ['admin'], descripcion: 'Cuentas y roles' },
   { ruta: '/auditoria', texto: 'Auditoría', icono: ScrollText, roles: ['admin'], descripcion: 'Registro de acciones' },
 ];

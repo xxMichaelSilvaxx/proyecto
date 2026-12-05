@@ -125,8 +125,9 @@ export default function Instalaciones() {
                     <td>{TIPOS_SISTEMA[i.tipo_sistema]}</td>
                     <td>{i.cuenta_monitoreo || '—'}</td>
                     <td className="lista-insignias">
+                      {Number(i.ordenes_abiertas) > 0 && <Insignia tono="ambar">{i.ordenes_abiertas} orden(es)</Insignia>}
                       {Number(i.equipos_en_falla) > 0 && <Insignia tono="rojo">{i.equipos_en_falla} en falla</Insignia>}
-                      {!Number(i.equipos_en_falla) && <span className="texto-suave">Sin novedades</span>}
+                      {!Number(i.ordenes_abiertas) && !Number(i.equipos_en_falla) && <span className="texto-suave">Sin novedades</span>}
                     </td>
                     <td><InsigniaCatalogo catalogo={ESTADOS_INSTALACION} valor={i.estado} /></td>
                   </tr>

@@ -18,6 +18,8 @@ Sistema web para empresas que instalan y mantienen sistemas de seguridad electr�
 | 2 | Clientes (validación de cédula y RUC) | `ClienteController` | `Clientes`, `ClienteDetalle` |
 | 3 | Instalaciones y mapa | `InstalacionController` | `Instalaciones`, `InstalacionDetalle`, `MapaInstalaciones` |
 | 4 | Inventario y kárdex | `EquipoController` | `Inventario` |
+| 5 | Órdenes de trabajo | `OrdenController` | `Ordenes`, `OrdenDetalle`, `FormularioOrden` |
+| 6 | Técnicos y agenda | `TecnicoController` | `Tecnicos`, `Agenda` |
 
 > La base de datos está diseñada completa desde el inicio. Los módulos que aún no aparecen en esta tabla se implementan en las siguientes etapas.
 

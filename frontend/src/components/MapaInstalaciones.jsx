@@ -1,7 +1,7 @@
 /**
  * Mapa de Guayaquil con las instalaciones (Leaflet + OpenStreetMap).
  * El color del marcador indica la situación:
- *   verde = sin novedades, rojo = equipos en falla.
+ *   verde = sin novedades, ámbar = órdenes abiertas, rojo = equipos en falla.
  */
 import { MapContainer, TileLayer, CircleMarker, Popup } from 'react-leaflet';
 import { Link } from 'react-router-dom';
@@ -11,6 +11,7 @@ const CENTRO_GUAYAQUIL = [-2.17, -79.92];
 
 function colorMarcador(i) {
   if (Number(i.equipos_en_falla) > 0) return '#dc2626';
+  if (Number(i.ordenes_abiertas) > 0) return '#d97706';
   if (i.estado !== 'activa') return '#64748b';
   return '#0d9488';
 }
@@ -35,6 +36,7 @@ export default function MapaInstalaciones({ instalaciones, alto = 420 }) {
               <strong>{i.nombre}</strong><br />
               {i.cliente_nombre}<br />
               {TIPOS_SISTEMA[i.tipo_sistema]} · {i.sector}<br />
+              {Number(i.ordenes_abiertas) > 0 && <>{i.ordenes_abiertas} orden(es) abierta(s)<br /></>}
               {Number(i.equipos_en_falla) > 0 && <>{i.equipos_en_falla} equipo(s) en falla<br /></>}
               <Link to={`/instalaciones/${i.id}`}>Ver ficha</Link>
             </Popup>
@@ -43,6 +45,7 @@ export default function MapaInstalaciones({ instalaciones, alto = 420 }) {
       </MapContainer>
       <div className="mapa-leyenda">
         <span><i style={{ background: '#0d9488' }} /> Sin novedades</span>
+        <span><i style={{ background: '#d97706' }} /> Órdenes abiertas</span>
         <span><i style={{ background: '#dc2626' }} /> Equipos en falla</span>
       </div>
     </div>

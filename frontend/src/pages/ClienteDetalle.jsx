@@ -50,17 +50,6 @@ export default function ClienteDetalle() {
 
       <div className="rejilla-2">
         <section className="tarjeta">
-          <h3>Datos del cliente</h3>
-          <dl className="datos datos-una-columna">
-            <div><dt>Tipo</dt><dd>{cliente.tipo === 'empresa' ? 'Empresa' : 'Persona natural'}</dd></div>
-            <div><dt>{cliente.tipo === 'empresa' ? 'RUC' : 'Cédula o RUC'}</dt><dd>{cliente.identificacion}</dd></div>
-            <div><dt>Correo</dt><dd>{cliente.email || '—'}</dd></div>
-            <div><dt>Teléfono</dt><dd>{cliente.telefono || '—'}</dd></div>
-            <div><dt>Dirección</dt><dd>{cliente.direccion || '—'}{cliente.ciudad ? `, ${cliente.ciudad}` : ''}</dd></div>
-            <div><dt>Registrado</dt><dd>{fechaHora(cliente.creado_en)}</dd></div>
-          </dl>
-        </section>
-        <section className="tarjeta">
           <h3>Instalaciones ({cliente.instalaciones.length})</h3>
           {cliente.instalaciones.length === 0 ? <Vacio texto="Aún no tiene instalaciones" /> : (
             <ul className="lista">
@@ -73,6 +62,25 @@ export default function ClienteDetalle() {
                       <span className="texto-suave">{TIPOS_SISTEMA[i.tipo_sistema]} · Cuenta {i.cuenta_monitoreo || '—'}</span>
                     </div>
                     <InsigniaCatalogo catalogo={ESTADOS_INSTALACION} valor={i.estado} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="tarjeta">
+          <h3>Últimas órdenes</h3>
+          {cliente.ultimas_ordenes.length === 0 ? <Vacio texto="Sin órdenes registradas" /> : (
+            <ul className="lista">
+              {cliente.ultimas_ordenes.map((o) => (
+                <li key={o.id}>
+                  <Link to={`/ordenes/${o.id}`}>
+                    <div>
+                      <strong>{o.codigo} · {TIPOS_ORDEN[o.tipo]}</strong>
+                      <span>{o.instalacion_nombre}</span>
+                      <span className="texto-suave">{fecha(o.fecha_programada)} · {o.tecnico_nombre || 'Sin técnico'}</span>
+                    </div>
+                    <InsigniaCatalogo catalogo={ESTADOS_ORDEN} valor={o.estado} />
                   </Link>
                 </li>
               ))}

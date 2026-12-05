@@ -40,7 +40,7 @@ export default function Login() {
         <h2>Cada instalación, cada visita y cada equipo, bajo control.</h2>
         <ul>
           <li><MapPin size={18} /> Instalaciones de tus clientes en el mapa de la ciudad</li>
-          <li><Boxes size={18} /> Inventario de equipos con control de stock</li>
+          <li><ClipboardCheck size={18} /> Órdenes de trabajo y agenda de técnicos</li>
           <li><Lock size={18} /> Acceso seguro por roles con bitácora de auditoría</li>
         </ul>
       </section>

@@ -11,6 +11,7 @@ import { useAvisos } from '../context/AvisosContext';
 import { useConsulta, useEnvio } from '../hooks/useApi';
 import { Boton, Campo, Cargando, InsigniaCatalogo, MensajeError, Modal, Vacio } from '../components/ui';
 import MapaInstalaciones from '../components/MapaInstalaciones';
+import FormularioOrden from '../components/FormularioOrden';
 import { FormularioInstalacion } from './Instalaciones';
 import { CATEGORIAS_EQUIPO, ESTADOS_EQUIPO, ESTADOS_INSTALACION, ESTADOS_ORDEN, TIPOS_ORDEN, TIPOS_SISTEMA, fecha, isoFecha, opciones } from '../utils/formato';
 
@@ -81,6 +82,7 @@ export default function InstalacionDetalle() {
           <p>{inst.cliente_nombre} · {TIPOS_SISTEMA[inst.tipo_sistema]} · Cuenta de monitoreo {inst.cuenta_monitoreo || '—'}</p>
         </div>
         <div className="encabezado-acciones">
+          {personal && <Boton icono={Plus} onClick={() => setModal('orden')}>Nueva orden</Boton>}
           {personal && <Boton variante="secundario" icono={Pencil} onClick={() => setModal('editar')}>Editar</Boton>}
         </div>
       </div>
@@ -118,6 +120,25 @@ export default function InstalacionDetalle() {
             )}
           </section>
 
+          <section className="tarjeta">
+            <h3>Historial de órdenes</h3>
+            {inst.ordenes.length === 0 ? <Vacio texto="Sin órdenes" /> : (
+              <ul className="lista">
+                {inst.ordenes.map((o) => (
+                  <li key={o.id}>
+                    <Link to={`/ordenes/${o.id}`}>
+                      <div>
+                        <strong>{o.codigo} · {TIPOS_ORDEN[o.tipo]}</strong>
+                        <span>{o.descripcion}</span>
+                        <span className="texto-suave">{fecha(o.fecha_programada)} · {o.tecnico_nombre || 'Sin técnico'}</span>
+                      </div>
+                      <InsigniaCatalogo catalogo={ESTADOS_ORDEN} valor={o.estado} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
 
         <aside>
@@ -139,6 +160,9 @@ export default function InstalacionDetalle() {
 
       {modal === 'editar' && <FormularioInstalacion instalacion={inst} alCerrar={() => setModal(null)} alGuardar={() => { setModal(null); recargar(); }} />}
       {modal === 'equipo' && <FormularioEquipo instalacionId={inst.id} alCerrar={() => setModal(null)} alGuardar={() => { setModal(null); recargar(); }} />}
+      {(modal === 'orden' || modal === 'solicitud') && (
+        <FormularioOrden abierto instalacionId={inst.id} modoCliente={modal === 'solicitud'} alCerrar={() => setModal(null)} alGuardar={() => { setModal(null); recargar(); }} />
+      )}
     </>
   );
 }

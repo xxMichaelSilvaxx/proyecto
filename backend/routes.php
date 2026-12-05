@@ -50,7 +50,18 @@ $router->delete('/api/equipos/{id}', [EquipoController::class, 'eliminar'], ['ad
 $router->post('/api/equipos/{id}/movimientos', [EquipoController::class, 'registrarMovimiento'], $personal);
 $router->get('/api/movimientos', [EquipoController::class, 'movimientos'], $personal);
 
+// --- MÓDULO 5: Órdenes de trabajo ---
+$router->get('/api/ordenes', [OrdenController::class, 'listar']);
+$router->get('/api/ordenes/{id}', [OrdenController::class, 'mostrar']);
+$router->post('/api/ordenes', [OrdenController::class, 'crear'], $personal);
+$router->put('/api/ordenes/{id}', [OrdenController::class, 'actualizar'], $personal);
+$router->patch('/api/ordenes/{id}/estado', [OrdenController::class, 'cambiarEstado'], $operativo);
 
+// --- MÓDULO 6: Técnicos y agenda ---
+$router->get('/api/tecnicos', [TecnicoController::class, 'listar'], $personal);
+$router->post('/api/tecnicos', [TecnicoController::class, 'crear'], ['admin']);
+$router->put('/api/tecnicos/{id}', [TecnicoController::class, 'actualizar'], $personal);
+$router->get('/api/agenda', [TecnicoController::class, 'agenda'], $operativo);
 
 
 
