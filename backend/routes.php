@@ -65,4 +65,11 @@ $router->get('/api/agenda', [TecnicoController::class, 'agenda'], $operativo);
 
 
 
+// --- MÓDULO 9: Dashboard ---
+$router->get('/api/dashboard', [DashboardController::class, 'resumen']);
 
+// --- TOLERANCIA A FALLOS: monitor de salud y respaldos ---
+$router->get('/api/salud', [SistemaController::class, 'salud'], []);
+$router->get('/api/sistema', [SistemaController::class, 'estado'], ['admin']);
+$router->post('/api/respaldos', [SistemaController::class, 'crearRespaldo'], ['admin']);
+$router->get('/api/respaldos/descargar', [SistemaController::class, 'descargarRespaldo'], ['admin']);

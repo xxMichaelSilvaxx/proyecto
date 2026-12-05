@@ -53,6 +53,10 @@ class AuthController extends Controller
             'ultimo_acceso'     => date('Y-m-d H:i:s'),
         ]);
         Auditoria::registrar($req, 'LOGIN', 'usuarios', $usuario['id'], 'Inicio de sesión correcto', $usuario['id']);
+        // Respaldo automático diario: se revisa cada vez que entra un administrador.
+        if ($usuario['rol'] === 'admin') {
+            Respaldo::automaticoSiCorresponde();
+        }
 
         $token = Jwt::crear(['sub' => $usuario['id'], 'rol' => $usuario['rol']], $cfg['jwt_clave'], $cfg['jwt_minutos']);
 

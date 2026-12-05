@@ -158,7 +158,30 @@ verificar('Una orden completada no se puede reabrir (409)', $c === 409);
 
 
 
+echo "\nMódulo 9 - Dashboard\n";
+[$c, $r] = api('GET', '/api/dashboard', null, $admin);
+verificar('Dashboard del administrador', $c === 200 && isset($r['datos']['indicadores']['ordenes_abiertas'], $r['datos']['rendimiento_tecnicos']), $r);
+[$c, $r] = api('GET', '/api/dashboard', null, $cliente);
+verificar('Dashboard del cliente sin datos internos', $c === 200 && !isset($r['datos']['stock_bajo']), $r);
+[$c, $r] = api('GET', '/api/dashboard', null, $tecnico);
+verificar('Dashboard del técnico con sus órdenes', $c === 200 && isset($r['datos']['proximas']), $r);
 
+echo "\nTolerancia a fallos\n";
+[$c, $r] = api('GET', '/api/salud');
+verificar('El monitor de salud responde "en línea"', $c === 200 && ($r['datos']['estado'] ?? '') === 'en_linea', $r);
+$conId = count(array_filter($cabecerasRespuesta, fn($h) => stripos($h, 'X-Request-Id:') === 0)) === 1;
+verificar('Cada respuesta lleva un identificador de petición (X-Request-Id)', $conId);
+[$c] = api('POST', '/api/respaldos', null, $tecnico);
+verificar('Solo el administrador puede crear respaldos (403)', $c === 403);
+[$c, $r] = api('POST', '/api/respaldos', null, $admin);
+$nombreRespaldo = $r['datos']['nombre'] ?? '';
+verificar('Respaldo de la base de datos creado (201)', $c === 201 && $r['datos']['tablas'] >= 12 && $r['datos']['integro'] === true, $r);
+[$c, , $texto] = api('GET', '/api/respaldos/descargar?nombre=' . urlencode($nombreRespaldo), null, $admin);
+verificar('El respaldo se descarga y contiene SQL', $c === 200 && strpos($texto, '-- Respaldo de la base de datos') === 0 && strpos($texto, 'INSERT INTO `clientes`') !== false);
+[$c] = api('GET', '/api/respaldos/descargar?nombre=' . urlencode('../config/config.php'), null, $admin);
+verificar('Se bloquea la descarga de archivos fuera de la carpeta de respaldos (400)', $c === 400);
+[$c, $r] = api('GET', '/api/sistema', null, $admin);
+verificar('El panel de sistema lista los respaldos y el registro de eventos', $c === 200 && count($r['datos']['respaldos']) >= 1 && is_array($r['datos']['registros']), $r);
 
 echo "\nResultado: {$aprobadas} aprobadas, {$fallidas} fallidas\n";
 exit($fallidas > 0 ? 1 : 0);

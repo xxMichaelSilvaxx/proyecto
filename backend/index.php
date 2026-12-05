@@ -32,6 +32,9 @@ spl_autoload_register(function (string $clase): void {
 });
 
 // --- Cabeceras de seguridad ---
+// Identificador de la petición: permite ubicar en el registro (logs/) el
+// error exacto que vio un usuario.
+header('X-Request-Id: ' . Registro::idPeticion());
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
@@ -58,15 +61,20 @@ try {
     require __DIR__ . '/routes.php';
     $router->despachar($req);
 } catch (HttpException $e) {
+    // 503: servicio no disponible temporalmente; se indica en cuántos
+    // segundos conviene reintentar.
+    if ($e->getCode() === 503) {
+        header('Retry-After: 5');
+    }
     Response::error($e->getMessage(), $e->getCode(), $e->getErrores());
 } catch (PDOException $e) {
-    error_log('[Centinela][BD] ' . $e->getMessage());
+    Registro::error('Error de base de datos', ['codigo' => $e->getCode(), 'error' => $e->getMessage()]);
     // Código 23000: violación de una restricción (clave única o foránea).
     if ($e->getCode() === '23000') {
         Response::error('La operación viola una restricción de datos (registro duplicado o en uso)', 409);
     }
     Response::error($config['depuracion'] ? $e->getMessage() : 'Error de base de datos', 500);
 } catch (Throwable $e) {
-    error_log('[Centinela] ' . $e->getMessage() . ' en ' . $e->getFile() . ':' . $e->getLine());
-    Response::error($config['depuracion'] ? $e->getMessage() : 'Error interno del servidor', 500);
+    Registro::error('Error interno', ['error' => $e->getMessage(), 'archivo' => basename($e->getFile()) . ':' . $e->getLine()]);
+    Response::error($config['depuracion'] ? $e->getMessage() : 'Error interno del servidor (código ' . Registro::idPeticion() . ')', 500);
 }

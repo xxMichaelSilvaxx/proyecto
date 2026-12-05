@@ -10,12 +10,14 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../utils/formato';
+import EstadoConexion from './EstadoConexion';
+import LimiteErrores from './LimiteErrores';
 
 const TODOS = ['admin', 'supervisor', 'tecnico', 'cliente'];
 
 // Opciones del menú: ruta, texto, icono, roles que pueden verla y descripción.
 export const MENU = [
-  { ruta: '/', texto: 'Inicio', icono: Home, roles: TODOS, descripcion: 'Pantalla principal' },
+  { ruta: '/', texto: 'Dashboard', icono: LayoutDashboard, roles: TODOS, descripcion: 'Indicadores y gráficos' },
   { ruta: '/ordenes', texto: 'Órdenes de trabajo', icono: ClipboardList, roles: ['admin', 'supervisor'], descripcion: 'Instalaciones, mantenimientos y reparaciones' },
   { ruta: '/ordenes', texto: 'Mis órdenes', icono: ClipboardList, roles: ['tecnico'], descripcion: 'Trabajos asignados' },
   { ruta: '/ordenes', texto: 'Mis servicios', icono: ClipboardList, roles: ['cliente'], descripcion: 'Historial de visitas técnicas' },
@@ -27,6 +29,7 @@ export const MENU = [
   { ruta: '/tecnicos', texto: 'Técnicos', icono: HardHat, roles: ['admin', 'supervisor'], descripcion: 'Personal de campo' },
   { ruta: '/usuarios', texto: 'Usuarios', icono: UserCog, roles: ['admin'], descripcion: 'Cuentas y roles' },
   { ruta: '/auditoria', texto: 'Auditoría', icono: ScrollText, roles: ['admin'], descripcion: 'Registro de acciones' },
+  { ruta: '/sistema', texto: 'Sistema y respaldos', icono: ServerCog, roles: ['admin'], descripcion: 'Estado del servidor y copias de seguridad' },
 ];
 
 export default function Layout() {
@@ -62,6 +65,7 @@ export default function Layout() {
       <div className="velo" onClick={() => setMenuAbierto(false)} />
 
       <div className="principal">
+        <EstadoConexion />
         <header className="barra">
           <button className="icono-boton solo-movil" onClick={() => setMenuAbierto(true)} aria-label="Abrir menú"><Menu size={20} /></button>
           <div className="barra-titulo solo-movil"><ShieldCheck size={20} /> Centinela</div>
@@ -74,7 +78,9 @@ export default function Layout() {
           </div>
         </header>
         <main className="contenido" key={pathname}>
-          <Outlet />
+          <LimiteErrores clave={pathname}>
+            <Outlet />
+          </LimiteErrores>
         </main>
       </div>
     </div>

@@ -41,7 +41,7 @@ export default function Login() {
         <ul>
           <li><MapPin size={18} /> Instalaciones de tus clientes en el mapa de la ciudad</li>
           <li><ClipboardCheck size={18} /> Órdenes de trabajo y agenda de técnicos</li>
-          <li><Lock size={18} /> Acceso seguro por roles con bitácora de auditoría</li>
+          <li><BarChart3 size={18} /> Indicadores de servicio en tiempo real</li>
         </ul>
       </section>
 

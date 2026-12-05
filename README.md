@@ -20,6 +20,8 @@ Sistema web para empresas que instalan y mantienen sistemas de seguridad electr�
 | 4 | Inventario y kárdex | `EquipoController` | `Inventario` |
 | 5 | Órdenes de trabajo | `OrdenController` | `Ordenes`, `OrdenDetalle`, `FormularioOrden` |
 | 6 | Técnicos y agenda | `TecnicoController` | `Tecnicos`, `Agenda` |
+| 9 | Dashboard e indicadores | `DashboardController` | `Dashboard` |
+| — | Tolerancia a fallos | `SistemaController`, `Registro`, `Respaldo` | `Sistema`, `EstadoConexion`, `LimiteErrores` |
 
 > La base de datos está diseñada completa desde el inicio. Los módulos que aún no aparecen en esta tabla se implementan en las siguientes etapas.
 
@@ -113,6 +115,9 @@ centinela/
 │   ├── config/config.php         Configuración (BD, JWT, CORS)
 │   ├── core/                     Router, Request, Response, Database, Jwt, Auth, Validator, Auditoria
 │   ├── controllers/              Un controlador por módulo
+│   ├── herramientas/respaldo.php Respaldo programado de la base de datos
+│   ├── logs/                     Registro de eventos y errores
+│   ├── respaldos/                Copias de seguridad de la base de datos
 │   ├── pruebas/prueba_api.php    Pruebas automáticas
 │   └── Dockerfile                Imagen para publicar en la nube
 ├── frontend/                     React + Vite
@@ -137,6 +142,28 @@ centinela/
 - **CORS** restringido a los orígenes autorizados y cabeceras de seguridad HTTP.
 - **Bitácora de auditoría** de inicios de sesión y cambios.
 
+---
+
+## Tolerancia a fallos
+
+| Técnica | Dónde | Qué evita |
+|---|---|---|
+| Reintento con espera exponencial de la conexión a MySQL (3 intentos) | `core/Database.php` | Que un corte momentáneo de la base tumbe la petición |
+| Respuesta 503 con `Retry-After` cuando la base no está disponible | `index.php` | Que el cliente reciba un error genérico sin saber si debe reintentar |
+| Tiempo límite de 12 s y reintentos automáticos de las consultas | `frontend/src/api/cliente.js` | Pantallas colgadas o vacías ante fallos temporales de red |
+| Caché de respaldo de las consultas (degradación elegante) | `frontend/src/hooks/useApi.js` | Que el usuario pierda la información cuando el servidor cae |
+| Monitor de salud y aviso de conexión con reconexión automática | `/api/salud`, `EstadoConexion.jsx` | Que el usuario no sepa qué pasa ni cuándo vuelve el servicio |
+| Contención de errores de la interfaz (Error Boundary) | `LimiteErrores.jsx` | Que un error en una pantalla deje toda la aplicación en blanco |
+| Registro de eventos y errores con identificador de petición | `core/Registro.php`, `backend/logs/` | Fallos sin rastro que no se pueden diagnosticar |
+| Respaldo automático diario, manual y programado con verificación SHA-256 | `core/Respaldo.php`, `herramientas/respaldo.php` | Pérdida definitiva de datos |
+
+**Respaldo programado en Windows:** en el Programador de tareas se crea una tarea diaria que ejecute:
+
+```
+C:\xampp\php\php.exe C:\xampp\htdocs\centinela\backend\herramientas\respaldo.php
+```
+
+**Restaurar un respaldo:** en phpMyAdmin, seleccionar la base `centinela`, pestaña **Importar**, y elegir el archivo `.sql` de `backend/respaldos/`.
 
 ---
 

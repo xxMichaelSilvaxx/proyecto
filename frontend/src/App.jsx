@@ -7,7 +7,7 @@ import { useAuth } from './context/AuthContext';
 import { Cargando } from './components/ui';
 import Layout from './components/Layout';
 import Login from './pages/Login';
-import Inicio from './pages/Inicio';
+import Dashboard from './pages/Dashboard';
 import Ordenes from './pages/Ordenes';
 import OrdenDetalle from './pages/OrdenDetalle';
 import Agenda from './pages/Agenda';
@@ -19,6 +19,7 @@ import Inventario from './pages/Inventario';
 import Tecnicos from './pages/Tecnicos';
 import Usuarios from './pages/Usuarios';
 import Auditoria from './pages/Auditoria';
+import Sistema from './pages/Sistema';
 import Perfil from './pages/Perfil';
 
 const PERSONAL = ['admin', 'supervisor'];
@@ -45,7 +46,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Inicio />} />
+        <Route index element={<Dashboard />} />
         <Route path="ordenes" element={<Ordenes />} />
         <Route path="ordenes/:id" element={<OrdenDetalle />} />
         <Route path="agenda" element={<Protegida roles={OPERATIVO}><Agenda /></Protegida>} />
@@ -57,6 +58,7 @@ export default function App() {
         <Route path="tecnicos" element={<Protegida roles={PERSONAL}><Tecnicos /></Protegida>} />
         <Route path="usuarios" element={<Protegida roles={['admin']}><Usuarios /></Protegida>} />
         <Route path="auditoria" element={<Protegida roles={['admin']}><Auditoria /></Protegida>} />
+        <Route path="sistema" element={<Protegida roles={['admin']}><Sistema /></Protegida>} />
         <Route path="perfil" element={<Perfil />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

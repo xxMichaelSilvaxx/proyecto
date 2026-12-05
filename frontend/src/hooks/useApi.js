@@ -3,10 +3,16 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/cliente';
+import { cache, conexion } from '../api/cliente';
 
 /**
  * Carga datos de una ruta GET y los vuelve a pedir cuando cambia la ruta.
  * Devuelve { datos, meta, cargando, error, recargar }.
+ *
+ * TOLERANCIA A FALLOS (degradación elegante): si el servidor no responde
+ * después de los reintentos, se muestran los últimos datos guardados de
+ * esa consulta en lugar de una pantalla de error, y se indica su hora en
+ * "desdeCache". Cuando la conexión vuelve, la consulta se repite sola.
  */
 export function useConsulta(ruta) {
   const [estado, setEstado] = useState({ datos: null, meta: null, cargando: true, error: null, desdeCache: null });
@@ -20,12 +26,21 @@ export function useConsulta(ruta) {
       .then(({ datos, meta }) => id === ultima.current && setEstado({ datos, meta, cargando: false, error: null, desdeCache: null }))
       .catch((error) => {
         if (id !== ultima.current) return;
+        const guardado = error.estado === 0 || error.estado >= 500 ? cache.leer(ruta) : null;
+        if (guardado) {
+          setEstado({ datos: guardado.datos, meta: guardado.meta, cargando: false, error: null, desdeCache: guardado.guardado });
+          return;
+        }
         setEstado((e) => ({ ...e, cargando: false, error }));
       });
   }, [ruta]);
 
   useEffect(() => { recargar(); }, [recargar]);
 
+  // Al recuperarse la conexión se vuelve a pedir lo que estaba en caché o con error.
+  useEffect(() => conexion.suscribir((nuevo) => {
+    if (nuevo === 'en_linea' && (estado.desdeCache || estado.error)) recargar();
+  }), [estado.desdeCache, estado.error, recargar]);
 
   return { ...estado, recargar };
 }

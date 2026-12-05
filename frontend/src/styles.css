@@ -345,3 +345,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .acceso > div:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
 .acceso span { font-size: 13px; color: var(--texto-suave); }
 
+/* ---------- Tolerancia a fallos: aviso de conexión y errores ---------- */
+.franja-conexion {
+  display: flex; align-items: center; gap: 10px; padding: 9px 24px; background: #7f1d1d; color: #fff;
+  font-size: 13.5px; position: sticky; top: 0; z-index: 600;
+}
+.franja-conexion.reintentando { background: #92400e; }
+.franja-conexion span { flex: 1; }
+.franja-conexion button { border: 1px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
+.franja-conexion button:hover { background: rgba(255, 255, 255, 0.12); }
+.pantalla-error { text-align: center; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pantalla-error svg { color: var(--rojo); }
+.pantalla-error p { color: var(--texto-suave); margin: 0 0 8px; }

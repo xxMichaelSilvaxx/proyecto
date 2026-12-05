@@ -10,6 +10,8 @@ class Database
 {
     private static ?PDO $conexion = null;
 
+    /** Número máximo de intentos para conectarse a MySQL. */
+    private const INTENTOS_CONEXION = 3;
 
     /** Devuelve la conexión PDO, creándola la primera vez. */
     public static function conexion(): PDO
@@ -28,13 +30,48 @@ class Database
                 $opciones[PDO::MYSQL_ATTR_SSL_CA] = $cfg['ssl_ca'];
             }
 
-            self::$conexion = new PDO($dsn, $cfg['usuario'], $cfg['clave'], $opciones);
+            self::$conexion = self::conectarConReintentos($dsn, $cfg, $opciones);
             // Las fechas se guardan en hora de Ecuador.
             self::$conexion->exec("SET time_zone = '-05:00'");
         }
         return self::$conexion;
     }
 
+    /**
+     * TOLERANCIA A FALLOS - Reintento con espera exponencial.
+     *
+     * Un fallo momentáneo (MySQL reiniciándose, red saturada) no debe
+     * tumbar la petición. Se intenta conectar hasta 3 veces esperando
+     * 0,2 s y luego 0,4 s entre intentos. Si todos fallan, se responde
+     * 503 "servicio no disponible" para que el cliente reintente luego.
+     */
+    private static function conectarConReintentos(string $dsn, array $cfg, array $opciones): PDO
+    {
+        $espera = 200000; // microsegundos (0,2 s)
+        for ($intento = 1; ; $intento++) {
+            try {
+                $pdo = new PDO($dsn, $cfg['usuario'], $cfg['clave'], $opciones);
+                if ($intento > 1) {
+                    Registro::info("Conexión a MySQL recuperada en el intento {$intento}");
+                }
+                return $pdo;
+            } catch (PDOException $e) {
+                Registro::advertencia("Fallo de conexión a MySQL (intento {$intento})", ['error' => $e->getMessage()]);
+                if ($intento >= self::INTENTOS_CONEXION) {
+                    Registro::error('MySQL no disponible después de ' . self::INTENTOS_CONEXION . ' intentos');
+                    throw new HttpException(503, 'La base de datos no está disponible en este momento. Intente nuevamente en unos segundos.');
+                }
+                usleep($espera);
+                $espera *= 2;
+            }
+        }
+    }
+
+    /** Descarta la conexión actual para que la próxima consulta abra una nueva. */
+    public static function reiniciar(): void
+    {
+        self::$conexion = null;
+    }
 
     /** Ejecuta una consulta preparada y devuelve el PDOStatement. */
     public static function ejecutar(string $sql, array $parametros = []): PDOStatement
