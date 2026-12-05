@@ -1,0 +1,8 @@
+CENTINELA - Sistema de gestión de servicios de seguridad electrónica
+Construcción de Software · 1.ª entrega del primer parcial (documentación)
+
+Documentos/
+  01_Documento_de_Requerimientos.docx
+  02_Documento_de_Alcance.docx
+  03_Diseno_Detallado_v1.0.docx
+  04_Bitacora_de_Reuniones.docx
