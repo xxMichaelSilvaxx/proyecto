@@ -32,7 +32,23 @@ $router->post('/api/clientes', [ClienteController::class, 'crear'], $personal);
 $router->put('/api/clientes/{id}', [ClienteController::class, 'actualizar'], $personal);
 $router->delete('/api/clientes/{id}', [ClienteController::class, 'eliminar'], ['admin']);
 
+// --- MÓDULO 3: Instalaciones y equipos instalados ---
+$router->get('/api/instalaciones', [InstalacionController::class, 'listar']);
+$router->get('/api/instalaciones/{id}', [InstalacionController::class, 'mostrar']);
+$router->post('/api/instalaciones', [InstalacionController::class, 'crear'], $personal);
+$router->put('/api/instalaciones/{id}', [InstalacionController::class, 'actualizar'], $personal);
+$router->delete('/api/instalaciones/{id}', [InstalacionController::class, 'eliminar'], ['admin']);
+$router->post('/api/instalaciones/{id}/equipos', [InstalacionController::class, 'agregarEquipo'], $operativo);
+$router->put('/api/equipos-instalados/{id}', [InstalacionController::class, 'actualizarEquipo'], $operativo);
+$router->delete('/api/equipos-instalados/{id}', [InstalacionController::class, 'eliminarEquipo'], $personal);
 
+// --- MÓDULO 4: Inventario ---
+$router->get('/api/equipos', [EquipoController::class, 'listar'], $operativo);
+$router->post('/api/equipos', [EquipoController::class, 'crear'], $personal);
+$router->put('/api/equipos/{id}', [EquipoController::class, 'actualizar'], $personal);
+$router->delete('/api/equipos/{id}', [EquipoController::class, 'eliminar'], ['admin']);
+$router->post('/api/equipos/{id}/movimientos', [EquipoController::class, 'registrarMovimiento'], $personal);
+$router->get('/api/movimientos', [EquipoController::class, 'movimientos'], $personal);
 
 
 

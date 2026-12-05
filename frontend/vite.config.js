@@ -15,6 +15,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
+          mapas: ['leaflet', 'react-leaflet'],
         },
       },
     },

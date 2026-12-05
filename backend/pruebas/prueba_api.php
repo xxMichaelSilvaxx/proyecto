@@ -111,7 +111,28 @@ verificar('Búsqueda de clientes con paginación', $c === 200 && isset($r['meta'
 [$c] = api('GET', '/api/clientes/3', null, $cliente);
 verificar('Un cliente no puede ver a otro cliente (403)', $c === 403);
 
+echo "\nMódulo 3 - Instalaciones\n";
+[$c, $r] = api('POST', '/api/instalaciones', ['cliente_id' => $clienteId, 'nombre' => 'Casa de prueba', 'direccion' => 'Urdesa', 'sector' => 'Urdesa', 'latitud' => -2.17, 'longitud' => -79.91, 'tipo_sistema' => 'alarma'], $admin);
+verificar('Instalación creada (201)', $c === 201, $r);
+$instalacionId = $r['datos']['id'] ?? 0;
+[$c, $r] = api('GET', '/api/instalaciones', null, $cliente);
+$soloSuyas = $c === 200 && count(array_filter($r['datos'], fn($i) => (int) $i['cliente_id'] !== 1)) === 0;
+verificar('El cliente solo ve sus instalaciones', $soloSuyas);
+[$c, $r] = api('POST', "/api/instalaciones/{$instalacionId}/equipos", ['equipo_id' => 1, 'numero_serie' => 'SERIE-1', 'ubicacion' => 'Cocina'], $tecnico);
+verificar('El técnico registra un equipo instalado (201)', $c === 201, $r);
+[$c, $r] = api('GET', "/api/instalaciones/{$instalacionId}", null, $admin);
+verificar('Ficha de instalación con equipos', $c === 200 && count($r['datos']['equipos']) === 1, $r);
 
+echo "\nMódulo 4 - Inventario\n";
+[$c, $r] = api('GET', '/api/equipos?q=VISTA-48', null, $admin);
+$stockInicial = (int) ($r['datos'][0]['stock'] ?? -1);
+verificar('Consulta de equipo por modelo', $c === 200 && $stockInicial >= 0, $r);
+[$c, $r] = api('POST', '/api/equipos/1/movimientos', ['tipo' => 'entrada', 'cantidad' => 5, 'referencia' => 'FAC-PRUEBA'], $admin);
+verificar('Entrada de inventario suma stock', $c === 201 && $r['datos']['stock'] === $stockInicial + 5, $r);
+[$c] = api('POST', '/api/equipos/1/movimientos', ['tipo' => 'salida', 'cantidad' => 99999], $admin);
+verificar('Salida mayor al stock rechazada (409)', $c === 409);
+[$c, $r] = api('GET', '/api/movimientos?equipo_id=1', null, $admin);
+verificar('El kárdex registra el movimiento', $c === 200 && ($r['datos'][0]['referencia'] ?? '') === 'FAC-PRUEBA', $r);
 
 
 

@@ -10,6 +10,9 @@ import Login from './pages/Login';
 import Inicio from './pages/Inicio';
 import Clientes from './pages/Clientes';
 import ClienteDetalle from './pages/ClienteDetalle';
+import Instalaciones from './pages/Instalaciones';
+import InstalacionDetalle from './pages/InstalacionDetalle';
+import Inventario from './pages/Inventario';
 import Usuarios from './pages/Usuarios';
 import Auditoria from './pages/Auditoria';
 import Perfil from './pages/Perfil';
@@ -40,6 +43,9 @@ export default function App() {
         <Route index element={<Inicio />} />
         <Route path="clientes" element={<Protegida roles={PERSONAL}><Clientes /></Protegida>} />
         <Route path="clientes/:id" element={<Protegida roles={PERSONAL}><ClienteDetalle /></Protegida>} />
+        <Route path="instalaciones" element={<Instalaciones />} />
+        <Route path="instalaciones/:id" element={<InstalacionDetalle />} />
+        <Route path="inventario" element={<Protegida roles={PERSONAL}><Inventario /></Protegida>} />
         <Route path="usuarios" element={<Protegida roles={['admin']}><Usuarios /></Protegida>} />
         <Route path="auditoria" element={<Protegida roles={['admin']}><Auditoria /></Protegida>} />
         <Route path="perfil" element={<Perfil />} />

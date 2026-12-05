@@ -16,6 +16,8 @@ Sistema web para empresas que instalan y mantienen sistemas de seguridad electr�
 |---|---|---|---|
 | 1 | Usuarios, roles y seguridad (login, auditoría) | `AuthController`, `UsuarioController`, `AuditoriaController` | `Login`, `Usuarios`, `Auditoria`, `Perfil` |
 | 2 | Clientes (validación de cédula y RUC) | `ClienteController` | `Clientes`, `ClienteDetalle` |
+| 3 | Instalaciones y mapa | `InstalacionController` | `Instalaciones`, `InstalacionDetalle`, `MapaInstalaciones` |
+| 4 | Inventario y kárdex | `EquipoController` | `Inventario` |
 
 > La base de datos está diseñada completa desde el inicio. Los módulos que aún no aparecen en esta tabla se implementan en las siguientes etapas.
 
